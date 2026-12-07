@@ -31,6 +31,25 @@ export interface Workflow {
 const WORKFLOW = /^\.github\/workflows\/[^/]+\.ya?ml$/i;
 
 /**
+ * The CI systems other than GitHub Actions that Code Sleuth recognises, by the file each reads from the repository
+ * root. Their steps are not read yet: `ci.present` reads such a file as CI, and `ci.tests` reads not investigated,
+ * naming it, rather than finding no test step.
+ */
+export const OTHER_CI_FILES = [
+  "azure-pipelines.yml",
+  ".gitlab-ci.yml",
+  ".circleci/config.yml",
+  "Jenkinsfile",
+  "bitbucket-pipelines.yml",
+  ".travis.yml",
+] as const;
+
+/** The first file of another CI system this repository has, in `OTHER_CI_FILES` order, or undefined. */
+export function otherCiFile(repo: RepoReader): string | undefined {
+  return OTHER_CI_FILES.find((path) => repo.has(path));
+}
+
+/**
  * The longest line of a step's `run` that a workflow rule reads. Every rule is linear, so this is a ceiling,
  * not a speed: a longer line is skipped, and the check says it skipped it rather than reading clean.
  */

@@ -31,8 +31,9 @@ to read wrong, and what has not been proven, with what you see when you hit each
   the history rewritten. A test holds that finding to that one commit, so any other secret still fails it. A way
   to mark a finding as accepted, so a case counts it apart, is planned.
 
-- **CI other than GitHub's.** `ci.present` reads only `.github/workflows/`, so a repository on Azure Pipelines,
-  GitLab CI, CircleCI or another reads `No CI` and `ci.tests` finds no test step. Tracked for a later release.
+- **The steps of CI other than GitHub's.** `ci.present` recognises Azure Pipelines, GitLab CI, CircleCI, Jenkins,
+  Bitbucket Pipelines and Travis CI by their files, but only GitHub workflows have their steps read. With one of
+  the others, `ci.tests` reads not investigated, naming the file, and does not look for a test step there.
 - **A clean secret check is not a promise.** The secret rules are a short list of well-known shapes
   ([CHECKS.md](CHECKS.md#the-secret-rules)): clean means none of them matched, not that there is no secret.
 - **A kept rewrite is not a promise either.** The polish guard checks a list -- the fingerprint, paths,

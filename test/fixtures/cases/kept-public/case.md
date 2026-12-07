@@ -26,7 +26,7 @@ Case closed: the list is met. Your software may have requirements of its own, an
 - [x] **A security policy** (`docs.security`): A security policy, so people know where to report a problem.
 - [x] **A changelog** (`docs.changelog`): A changelog. Somebody's keeping the record.
 - [x] **Issue and pull request templates** (`github.templates`): Issue and pull request templates, ready for the first stranger.
-- [x] **Continuous integration** (`ci.present`): A workflow runs on every push or pull request.
+- [x] **Continuous integration** (`ci.present`): CI is set up for this repository.
 - [x] **Tests in CI** (`ci.tests`): CI runs the tests.
 - [x] **Workflow token permissions** (`workflows.permissions`): Every workflow says what its token may do.
 - [x] **pull_request_target with the pull request's code** (`workflows.prtarget`): No pull_request_target workflow runs a stranger's code.

@@ -8,6 +8,7 @@ All notable changes to Code Sleuth are written here, for the people who use it. 
 
 ### Fixed
 
+- A repository whose CI is not GitHub Actions no longer reads "No CI". `ci.present` reads CI as set up when `azure-pipelines.yml`, `.gitlab-ci.yml`, `.circleci/config.yml`, `Jenkinsfile`, `bitbucket-pipelines.yml` or `.travis.yml` is at the root. Their steps are not read yet, so `ci.tests` reads not investigated with one of them, naming the file, rather than "no test step".
 - The project page's heading reads "Code Sleuth" in full on every machine. It was a picture of the name drawn in Helvetica Neue, and where that font is missing, as on Windows, the wider fallback cut off the last letter. The heading is now text in the page's own fonts, with the mark beside it as decoration. The logo files draw the name to a set width, so they fit their canvas in any font.
 
 ### Changed

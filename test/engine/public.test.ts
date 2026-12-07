@@ -3,7 +3,7 @@ import type { Result } from "../../src/engine/check.js";
 import { CHECKS } from "../../src/engine/checks/index.js";
 import { runCheck, secretHasher } from "../../src/engine/engine.js";
 import { identifyLicense, isStrongCopyleft } from "../../src/engine/licenses.js";
-import { readWorkflow } from "../../src/engine/workflows.js";
+import { OTHER_CI_FILES, readWorkflow } from "../../src/engine/workflows.js";
 import { investigate } from "../helpers/investigate.js";
 
 const context = secretHasher(Buffer.alloc(32));
@@ -268,6 +268,23 @@ describe("ci.present", () => {
     expect(check("ci.present", { ".github/workflows/old/ci.yml": "on: push\n" }).verdict).toBe("found");
     expect(check("ci.present", { ".github/workflows/ci.yaml": "on: push\n" }).verdict).toBe("clean");
   });
+
+  // Another CI system's file is CI, whatever it says: its triggers are not read.
+  it.each(OTHER_CI_FILES)("is clean with only %s", (path) => {
+    expect(check("ci.present", { [path]: "steps\n" }).verdict).toBe("clean");
+  });
+
+  it("is clean with another CI's file beside a workflow that runs on schedule only", () => {
+    const files = {
+      ".github/workflows/nightly.yml": "on: schedule\njobs: {}\n",
+      ".gitlab-ci.yml": "test:\n",
+    };
+    expect(check("ci.present", files).verdict).toBe("clean");
+  });
+
+  it("does not read another CI's file outside the root", () => {
+    expect(check("ci.present", { "docs/azure-pipelines.yml": "steps\n" }).verdict).toBe("found");
+  });
 });
 
 describe("ci.tests", () => {
@@ -297,6 +314,24 @@ describe("ci.tests", () => {
 
   it("is found with no workflows at all", () => {
     expect(check("ci.tests", { "a.txt": "x" })).toEqual({ verdict: "found", evidence: [] });
+  });
+
+  // Its steps are not read yet, so it may hold the test step: not investigated, naming the file, never "no test step".
+  it.each(OTHER_CI_FILES)("reads not investigated with only %s, naming it", (path) => {
+    const result = check("ci.tests", {
+      [path]: "steps\n",
+      "package.json": pkg({ scripts: { test: "vitest" } }),
+    });
+    expect(result.verdict).toBe("not-investigated");
+    expect(result.verdict === "not-investigated" ? result.reason : "").toContain(path);
+  });
+
+  it("is clean when a GitHub workflow runs the tests beside another CI's file", () => {
+    const files = {
+      ".github/workflows/ci.yml": wf("      - run: npm test\n"),
+      "azure-pipelines.yml": "steps\n",
+    };
+    expect(check("ci.tests", files).verdict).toBe("clean");
   });
 });
 

@@ -1,7 +1,7 @@
 import type { Check, Result } from "../check.js";
 import { cards, unreadableReasons, voices } from "../copy.js";
 import { manifestOf, readManifest } from "../manifest.js";
-import { readWorkflows } from "../workflows.js";
+import { otherCiFile, readWorkflows } from "../workflows.js";
 import { workflowReasons } from "../copy.js";
 
 /** The commands that run a project's tests, whatever the script inside them is. */
@@ -38,6 +38,9 @@ export const ciTests: Check = {
     const unreadable = workflows.find(({ readable }) => !readable);
     if (unreadable !== undefined)
       return { verdict: "not-investigated", reason: workflowReasons.unreadable(unreadable.path) };
+    // Nor in another CI system's file, whose steps are not read yet: it may hold the test step.
+    const other = otherCiFile(repo);
+    if (other !== undefined) return { verdict: "not-investigated", reason: workflowReasons.otherCi(other) };
     return { verdict: "found", evidence: workflows.map(({ path }) => ({ path, rule: "no-test-step" })) };
   },
 };

@@ -85,7 +85,7 @@ export const voices = {
     found: "No templates: the first issue a stranger files will be a blank page.",
   },
   "ci.present": {
-    clean: "A workflow runs on every push or pull request.",
+    clean: "CI is set up for this repository.",
     found: "No CI: nothing runs when someone pushes or opens a pull request.",
   },
   "ci.tests": {
@@ -223,6 +223,8 @@ export const denyReasons = {
 /** Why a workflow check reads not investigated when a workflow would not parse. */
 export const workflowReasons = {
   unreadable: (path: string) => `${path} doesn't parse as YAML, so I couldn't read it.`,
+  otherCi: (path: string) =>
+    `${path} is CI whose steps I don't read yet, so I couldn't look for a test step there.`,
   longLine: (path: string, line: number) =>
     `${line > 0 ? `Line ${line} of ${path}` : `A line of ${path}`} is longer than 65,536 characters, so I didn't read it.`,
 };

@@ -301,8 +301,8 @@ Weights per goal: **G** smoking gun, **L** loose end, **H** hunch, **--** not pa
 | `docs.security` | `SECURITY*`, the same places | absent | L | L | -- |
 | `docs.changelog` | `CHANGELOG*` | absent | H | -- | H |
 | `github.templates` | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` (any case) | either absent | L | -- | H |
-| `ci.present` | `.github/workflows/*.yml` | no workflow that runs on `pull_request` or `push` | L | H | L |
-| `ci.tests` | the workflows' `run:` lines and `package.json` `scripts.test` | no workflow step that runs the project's tests (`npm test`, `npm run test`, `pytest`, the script named in `scripts.test`) | H | -- | L |
+| `ci.present` | `.github/workflows/*.yml`, and another CI system's file at the root (`azure-pipelines.yml`, `.gitlab-ci.yml`, `.circleci/config.yml`, `Jenkinsfile`, `bitbucket-pipelines.yml`, `.travis.yml`) | no workflow that runs on `pull_request` or `push`, and no other CI system's file | L | H | L |
+| `ci.tests` | the workflows' `run:` lines and `package.json` `scripts.test`; not investigated, naming the file, when another CI system's file is there | no workflow step that runs the project's tests (`npm test`, `npm run test`, `pytest`, the script named in `scripts.test`) | H | -- | L |
 | `workflows.permissions` | each workflow | no top-level `permissions:` block (the token then gets the repository default) | H | L | -- |
 | `workflows.pinning` | each `uses:` | a third-party action (not `actions/*` or `github/*`) not pinned to a 40-character commit | -- | H | -- |
 | `workflows.prtarget` | each workflow | `pull_request_target` together with a checkout of the pull request's head | L | G | -- |

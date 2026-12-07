@@ -230,8 +230,11 @@ A check that reads a `package.json` reads **not investigated** when that file is
 
 ### `ci.present`: Continuous integration
 
-- **Reads:** `.github/workflows/*.yml`
-- **Finds:** no workflow that runs on `push` or `pull_request`
+- **Reads:** `.github/workflows/*.yml`, and whether another CI system's file is at the root: `azure-pipelines.yml`
+  (Azure Pipelines), `.gitlab-ci.yml` (GitLab CI), `.circleci/config.yml` (CircleCI), `Jenkinsfile` (Jenkins),
+  `bitbucket-pipelines.yml` (Bitbucket Pipelines) or `.travis.yml` (Travis CI)
+- **Finds:** no workflow that runs on `push` or `pull_request`, and none of those files. Only GitHub workflows have
+  their triggers read; another system's file reads as CI whatever it says
 - **Needs:** nothing
 - **Not investigated** when none is found and a workflow doesn't parse as YAML, naming it: it may be the one
 - **What the books call it:** continuous integration
@@ -240,11 +243,12 @@ A check that reads a `package.json` reads **not investigated** when that file is
 
 ### `ci.tests`: Tests in CI
 
-- **Reads:** the workflows' `run:` steps and `package.json` `scripts.test`
+- **Reads:** the workflows' `run:` steps and `package.json` `scripts.test`. The steps of the other CI systems
+  `ci.present` recognises are not read yet
 - **Finds:** no step that runs the tests (`npm test`, `pytest`, `go test`, the test script itself, ...)
 - **Needs:** nothing
 - **Not investigated** when none is found and a workflow doesn't parse as YAML, naming it, or when
-  `package.json` can't be read
+  `package.json` can't be read, or when another CI system's file is there, naming it: its steps may hold the test
 - **What the books call it:** automated testing
 - **The fix:** Add a step to the CI workflow that runs the project's tests (npm test, pytest, or whatever runs them here), so a pull request that breaks them shows red.
 
