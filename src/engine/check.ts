@@ -29,7 +29,8 @@ export interface Evidence {
 }
 
 export type Result =
-  | { verdict: "clean" }
+  /** `note`: what a clean check set aside, and why, in one plain sentence the case shows after the clean line. */
+  | { verdict: "clean"; note?: string }
   | { verdict: "found"; evidence: Evidence[] }
   | { verdict: "not-investigated"; reason: string };
 

@@ -27,6 +27,22 @@ export function majorBehind(current: string, latest: string): boolean {
   return lm > cm || (lm === cm && cm === 0 && (ln ?? 0) > (cn ?? 0));
 }
 
+/**
+ * The Node major a project's own `engines.node` names, when it starts with one plainly: `24`, `>=24`, `^24.1`,
+ * `~24`, `=24`, `24.x`, `>=24.0.0 <25`. Undefined for anything else (`*`, `lts`, `>22`, `22 || 24`, empty): the pin
+ * is then read like any other dependency, never guessed at.
+ */
+export function enginesMajor(
+  manifest: Record<string, unknown>,
+): { major: string; range: string } | undefined {
+  const engines = manifest.engines;
+  if (typeof engines !== "object" || engines === null) return undefined;
+  const range = (engines as Record<string, unknown>).node;
+  if (typeof range !== "string" || range.includes("||")) return undefined;
+  const match = /^\s*(?:>=|\^|~|=)?\s*v?(\d+)(?:\.(?:\d+|x|\*)){0,2}(?:\s|$)/.exec(range);
+  return match === null ? undefined : { major: String(Number(match[1])), range: range.trim() };
+}
+
 function directDependencies(manifest: Record<string, unknown>): { name: string; dev: boolean }[] {
   const names = (field: string) => {
     const value = manifest[field];
@@ -148,11 +164,19 @@ function lookUp(repo: RepoReader, project: NpmProject, context: CheckContext): R
   }
 
   const manifestText = repo.readText(manifestPath) ?? "";
+  const manifest = manifestOf(readManifest(repo, manifestPath))!;
+  const engines = enginesMajor(manifest);
   const evidence: Evidence[] = [];
-  for (const { name, dev } of directDependencies(manifestOf(readManifest(repo, manifestPath))!)) {
+  let note: string | undefined;
+  for (const { name, dev } of directDependencies(manifest)) {
     const current = locked[`node_modules/${name}`]?.version;
     const latest = outdated[name]?.latest;
     if (current === undefined || latest === undefined || !majorBehind(current, latest)) continue;
+    // @types/node pinned to the Node major the project itself names: the types describe the runtime it targets.
+    if (name === "@types/node" && engines !== undefined && breakingPart(current) === engines.major) {
+      note = outdatedReasons.matchesEngines(current, engines.range);
+      continue;
+    }
     const line = lineContaining(manifestText, `"${name}"`);
     evidence.push({
       path: manifestPath,
@@ -163,9 +187,8 @@ function lookUp(repo: RepoReader, project: NpmProject, context: CheckContext): R
   }
   if (evidence.length > 0) return { verdict: "found", evidence };
   // Clean on what was asked; with a dependency from another source unread, it is not a clean bill.
-  return leftOut.length === 0
-    ? { verdict: "clean" }
-    : { verdict: "not-investigated", reason: outdatedReasons.leftOut(leftOut) };
+  if (leftOut.length > 0) return { verdict: "not-investigated", reason: outdatedReasons.leftOut(leftOut) };
+  return note === undefined ? { verdict: "clean" } : { verdict: "clean", note };
 }
 
 const hasDirect = (manifest: Record<string, unknown>) => directDependencies(manifest).length > 0;
@@ -194,6 +217,13 @@ export const depsOutdated: Check = {
     const unread = results.find(({ result }) => result.verdict === "not-investigated");
     if (unread !== undefined && unread.result.verdict === "not-investigated")
       return { verdict: "not-investigated", reason: inFolder(unread.project.folder, unread.result.reason) };
-    return cleanOrUnread(repo, true);
+    // What each project set aside, named by its folder when it is not the root.
+    const notes = results.flatMap(({ project, result }) =>
+      result.verdict === "clean" && result.note !== undefined ? [inFolder(project.folder, result.note)] : [],
+    );
+    const result = cleanOrUnread(repo, true);
+    return result.verdict === "clean" && notes.length > 0
+      ? { verdict: "clean", note: notes.join(" ") }
+      : result;
   },
 };

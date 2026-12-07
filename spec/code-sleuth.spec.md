@@ -11,6 +11,11 @@ D-CS1 to D-CS11 below. D-CS12 to D-CS17 were the open questions; all six are ans
 D-CS9, D-CS12 and D-CS14 as amended there. D-CS18 to D-CS27 are this spec's own engineering calls, proposed
 for review.
 
+> **Amended 2026-12-07:** section 5, for what a clean check set aside. A `clean` result may carry a `note`: one
+> plain sentence on what the check set aside and why, shown after the clean line in `case.md` and the terminal,
+> and kept in `case.json`. `deps.outdated` is the first to use it: `@types/node` pinned to the major its own
+> project's `engines.node` names is not counted as behind, and the note says so.
+>
 > **Amended 2026-11-11:** section 5.4, for an offline run. `--offline` means nothing leaves the machine. The
 > dependency lookups make no call, as before. ToolKit is not probed: the probe starts PowerShell, which can make
 > calls of its own, so the case records `toolkit: { "state": "not-probed", "reason": "--offline" }` and its
@@ -266,7 +271,7 @@ A result is one of:
 
 | Verdict (`case.json`) | The detective says | Meaning | Checklist box |
 | --- | --- | --- | --- |
-| `clean` | Clean | the rule ran and found nothing | `- [x]` |
+| `clean` | Clean | the rule ran and found nothing; a `note`, when there is one, says what it set aside and why | `- [x]`, with the note |
 | `found` | by weight, below | the rule ran and found something | `- [ ]` |
 | `not-investigated` | Not investigated | it could not run; `reason` says why and what would let it | `- [ ]`, with the reason |
 

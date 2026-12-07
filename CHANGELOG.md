@@ -9,6 +9,7 @@ All notable changes to Code Sleuth are written here, for the people who use it. 
 ### Fixed
 
 - A repository whose CI is not GitHub Actions no longer reads "No CI". `ci.present` reads CI as set up when `azure-pipelines.yml`, `.gitlab-ci.yml`, `.circleci/config.yml`, `Jenkinsfile`, `bitbucket-pipelines.yml` or `.travis.yml` is at the root. Their steps are not read yet, so `ci.tests` reads not investigated with one of them, naming the file, rather than "no test step".
+- `deps.outdated` no longer counts `@types/node` as behind when its major is the one your own `engines.node` names, as in `>=24` with `@types/node` 24: the types match the runtime you target, on purpose. The check reads clean and says why, for example "@types/node 24.19.2 matches engines.node (>=24), so it isn't counted as behind." With no `engines.node`, another major, or a range that doesn't start with a plain major, it is read like any other dependency. A clean check can now carry a note like this one, in `case.json`, `case.md` and the terminal.
 - The project page's heading reads "Code Sleuth" in full on every machine. It was a picture of the name drawn in Helvetica Neue, and where that font is missing, as on Windows, the wider fallback cut off the last letter. The heading is now text in the page's own fonts, with the mark beside it as decoration. The logo files draw the name to a set width, so they fit their canvas in any font.
 
 ### Changed

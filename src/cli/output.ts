@@ -103,8 +103,10 @@ function groupOf(outcome: CheckOutcome): Group {
 }
 
 function finding({ check, result, examples }: CheckOutcome): string {
-  if (result.verdict === "clean")
-    return examples.length === 0 ? check.voice.clean : caseCopy.examples.clean(examples.length);
+  if (result.verdict === "clean") {
+    const note = result.note === undefined ? "" : ` ${printableLine(result.note)}`;
+    return (examples.length === 0 ? check.voice.clean : caseCopy.examples.clean(examples.length)) + note;
+  }
   if (result.verdict === "not-investigated") return printableLine(result.reason);
   const also = examples.length === 0 ? "" : caseCopy.examples.alsoFound(examples.length);
   const [first] = result.evidence;

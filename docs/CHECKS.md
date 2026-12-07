@@ -333,7 +333,12 @@ A check that reads a `package.json` reads **not investigated** when that file is
 - **Reads:** `package.json`'s direct dependencies and devDependencies, their installed versions in
   `package-lock.json`, and their latest versions from `npm outdated --json --long`
 - **Finds:** a direct dependency a major version or more behind its latest (for a `0.x` version, a minor
-  counts, as npm's caret does). The evidence lists each one; the check counts once
+  counts, as npm's caret does). The evidence lists each one; the check counts once. `@types/node` is not
+  counted when its major is the one the project's own `engines.node` starts with (`24`, `>=24`, `^24.1`, `~24`,
+  `24.x`, `>=24.0.0 <25`): the types are pinned to the runtime the project targets, on purpose. The check reads
+  clean with a note that says so (`@types/node 24.19.2 matches engines.node (>=24), so it isn't counted as behind.`).
+  With no `engines.node`, another major, or a range that doesn't start with a plain major (`*`, `lts`, `>22`,
+  `22 || 24`), `@types/node` is read like any other dependency. Every other dependency is, whatever `engines` says
 - **Needs:** `npm`, `network`
 - **Sends:** package names, read from `package.json`, to npm's configured registry, the one `npm outdated` asks.
   Nothing else from the files, and never the repository's path. npm runs in Code Sleuth's own folder, on a
