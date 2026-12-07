@@ -304,6 +304,9 @@ export const outdatedReasons = {
   failed:
     "npm outdated did not answer with its list: check that npm install works here, and that npm can reach its registry.",
   unreadableLockfile: (lockfile: string) => `${lockfile} is not JSON I can read.`,
+  /** `@types/node` pinned to the project's own Node major: a deliberate pin, not counted as behind. */
+  matchesEngines: (version: string, engines: string) =>
+    `@types/node ${version} matches engines.node (${engines}), so it isn't counted.`,
   /** Some dependencies come from elsewhere, and none of those looked up is behind. */
   leftOut: (deps: readonly LeftOut[]) =>
     `${leftOutList(deps)}: I only look up dependencies from npm's registry, and none of those is behind.`,

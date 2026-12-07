@@ -82,6 +82,63 @@ describe("deps.outdated", () => {
     });
   });
 
+  // #7: @types/node pinned to the project's own Node major is deliberate: the types describe the runtime it targets.
+  describe("@types/node pinned to engines.node", () => {
+    const typed = (engines: Record<string, unknown> | undefined, more: Record<string, string> = {}) => {
+      const pkg = JSON.parse(
+        manifest({ lodash: "^4.17.0" }, { "@types/node": "^24.19.2", ...more }),
+      ) as Record<string, unknown>;
+      if (engines !== undefined) pkg.engines = engines;
+      return {
+        "package.json": JSON.stringify(pkg, null, 2) + "\n",
+        "package-lock.json": lockfile({ lodash: "4.17.21", "@types/node": "24.19.2", ...more }),
+      };
+    };
+    const behind = { "@types/node": { latest: "26.6.6" }, lodash: { latest: "4.17.23" } };
+    const flagged = {
+      path: "package.json",
+      line: 8,
+      excerpt: "@types/node 24.19.2, latest 26.6.6 (dev)",
+      rule: "major-behind",
+    };
+
+    it.each([">=24", "^24.0.0", "24.x", "24", "~24.1", ">=24.0.0 <25", "v24"])(
+      "reads clean with engines.node %j, and says why",
+      (range) => {
+        expect(run(typed({ node: range }), { outdated: behind }).result).toEqual({
+          verdict: "clean",
+          note: outdatedReasons.matchesEngines("24.19.2", range),
+        });
+      },
+    );
+
+    // Anything that does not start with a plain major is not guessed at: the pin is read as any other.
+    it.each([
+      ["no engines", undefined],
+      ["no engines.node", { npm: ">=10" }],
+      ["another major", { node: ">=22" }],
+      ["*", { node: "*" }],
+      ["lts", { node: "lts" }],
+      ["an empty range", { node: "" }],
+      ["a range above a major", { node: ">22" }],
+      ["either of two", { node: "22 || 24" }],
+    ])("still finds @types/node behind with %s", (_, engines) => {
+      expect(run(typed(engines), { outdated: behind }).result).toEqual({
+        verdict: "found",
+        evidence: [flagged],
+      });
+    });
+
+    it("still finds another dependency behind, whatever engines.node says", () => {
+      const files = typed({ node: ">=24" }, { vitest: "4.1.0" });
+      const { result } = run(files, { outdated: { ...behind, vitest: { latest: "5.1.0" } } });
+      expect(result).toMatchObject({
+        verdict: "found",
+        evidence: [{ excerpt: "vitest 4.1.0, latest 5.1.0 (dev)" }],
+      });
+    });
+  });
+
   it("asks npm once, on a copy of the project, with names only: no path, no file, no URL in its arguments", () => {
     const { calls } = run(app, { outdated: {} });
     expect(calls).toHaveLength(1);

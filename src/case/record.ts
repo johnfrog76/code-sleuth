@@ -21,6 +21,8 @@ export interface CheckRecord {
   weight?: Weight;
   evidence?: Evidence[];
   reason?: string;
+  /** When clean: what the check set aside, and why. */
+  note?: string;
   fix?: string;
   /** The card's path, relative to the case folder. */
   card?: string;
@@ -152,7 +154,7 @@ export function buildCase(input: CaseInput): { record: CaseRecord; cards: Card[]
       verdict: result.verdict,
       ...(examples.length === 0 ? {} : { examples }),
     };
-    if (result.verdict === "clean") return base;
+    if (result.verdict === "clean") return result.note === undefined ? base : { ...base, note: result.note };
     if (result.verdict === "not-investigated") return { ...base, reason: result.reason };
     const card = cards[carded.findIndex((o) => o.check.id === check.id)];
     return {

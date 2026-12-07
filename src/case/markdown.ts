@@ -47,8 +47,10 @@ function checklistLine(check: CheckRecord, voice: { clean: string; found: string
   const box = check.verdict === "clean" ? "- [x]" : "- [ ]";
   const head = `${box} **${check.title}** (${codeSpan(check.id)}):`;
   const examples = check.examples?.length ?? 0;
-  if (check.verdict === "clean")
-    return `${head} ${examples === 0 ? voice.clean : copy.examples.clean(examples)}`;
+  if (check.verdict === "clean") {
+    const note = check.note === undefined ? "" : ` ${inlineText(check.note)}`;
+    return `${head} ${examples === 0 ? voice.clean : copy.examples.clean(examples)}${note}`;
+  }
   if (check.verdict === "not-investigated")
     return `${head} ${copy.notInvestigated(inlineText(check.reason!))}`;
   let line = `${head} ${voice.found}`;

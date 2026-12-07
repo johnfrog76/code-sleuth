@@ -49,6 +49,42 @@ describe("a not-investigated check in a case", () => {
   });
 });
 
+const setsAside: Check = {
+  ...needsGit,
+  id: "test.sets-aside",
+  title: "A check that sets something aside",
+  needs: [],
+  run: () => ({ verdict: "clean", note: "One thing isn't counted, and this says why." }),
+};
+
+describe("a clean check with a note in a case", () => {
+  it("keeps the note in case.json, and shows it after the clean line in case.md", () => {
+    withScratch((out) =>
+      investigate("whole/bare", (repo, capabilities) => {
+        const { path, record } = takeCase({
+          repo,
+          goal: { id: "public", checks: [{ id: setsAside.id, weight: "loose-end" }] },
+          capabilities,
+          casesFolder: out,
+          chosen: true,
+          table: [setsAside],
+        });
+        expect(record.checks[0]).toEqual({
+          id: setsAside.id,
+          title: setsAside.title,
+          booksName: "test",
+          verdict: "clean",
+          note: "One thing isn't counted, and this says why.",
+        });
+        const md = readFileSync(join(path, "case.md"), "utf8");
+        expect(md).toContain(
+          "- [x] **A check that sets something aside** (`test.sets-aside`): clean One thing isn't counted, and this says why.",
+        );
+      }),
+    );
+  });
+});
+
 describe("the repository in a case", () => {
   it("says dirty when the tree has changes", () => {
     investigate("whole/bare", (repo) => expect(readRepoInfo(repo).dirty).toBe(true), {

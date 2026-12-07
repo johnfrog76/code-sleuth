@@ -48,7 +48,7 @@ The record, for scripts. `--json` prints the same object.
 | `counts` | `smoking-gun`, `loose-end`, `hunch`, `clean`, `not-investigated` |
 | `enhancements` | `polish` (on with its model, or off and why, with `keyFrom`: where the API key came from, `the environment` or the `.env`'s path, never the key; or with no key, `keyFile`: the `.env` it would be read from, and `keyExample`: the `.env.example` to copy there, when the one that came with it is found -- a record, not a line to run, both in their `~` form) and `toolkit` (detected, not installed, not probed, with the reason `--offline`, or blocked, on Windows, by an execution policy, with the shell and the policy; the Space and how it was chosen -- `spaceFrom`: `flag`, `origin` or `active` -- and what was filed) |
 | `exampleLocations` | the example locations in force: `globs` (the built-in `**/test/fixtures/**`, `**/tests/fixtures/**` and `**/__fixtures__/**`, matched in any case, then every `--examples` glob), `added` (the `--examples` globs alone) and `marker` (`code-sleuth:example`) |
-| `checks` | each check in the goal's order: `id`, `title`, `booksName`, `verdict`, and `weight`, `evidence` and `fix` when found, with `card` when it has one (a hunch only with `--all`), or `reason` when not investigated. A check polished or kept as written has `polish`: its state, and why when it was kept as written. Any check with matches in example locations also has `examples`, every one of them, never counted ([CHECKS.md](CHECKS.md#example-locations)) |
+| `checks` | each check in the goal's order: `id`, `title`, `booksName`, `verdict`, and `weight`, `evidence` and `fix` when found, with `card` when it has one (a hunch only with `--all`), or `reason` when not investigated, or `note` when clean and it set something aside, saying what and why. A check polished or kept as written has `polish`: its state, and why when it was kept as written. Any check with matches in example locations also has `examples`, every one of them, never counted ([CHECKS.md](CHECKS.md#example-locations)) |
 
 Evidence is `{ path, line, excerpt, rule }`, with `commit` for a finding in history, `valueHash` for a secret,
 and `weighed` when it weighs less than the goal says (`name-guess` or a `moderate` advisory, one step down; a
@@ -66,7 +66,8 @@ first run can change the second.
 
 The verdict, under MET and NEARLY MET one line on what the list doesn't cover, with its link, the counts, then
 the checklist: Smoking
-guns, Loose ends, Hunches, Clean, Not investigated, one checkbox line per check, with a link to its card when it has one. Then
+guns, Loose ends, Hunches, Clean, Not investigated, one checkbox line per check, with a link to its card when it has one,
+and a clean check's note after its line. Then
 the examples line when there were matches in example locations, one polish line and one ToolKit line. Without
 ToolKit, that last line, and the same line at the end of the terminal's output, say what ToolKit would add;
 with `--offline`, that ToolKit was not probed.
