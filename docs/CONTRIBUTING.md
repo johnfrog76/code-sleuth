@@ -18,6 +18,14 @@ tree: ESLint asks for 11, but typescript-eslint still asks for 10.x, the line wi
 says how the parts fit. [AGENTS.md](../AGENTS.md) lists the rules that are easy to break, and
 [spec/code-sleuth.spec.md](../spec/code-sleuth.spec.md) is the contract the code is held to.
 
+npm 11.19 and later run a dependency's install script only when `allowScripts` in `package.json` allows it,
+and `npm ci` warns about each one with no answer. The answers live in the repository, in `package.json` and
+`web/package.json`, so `npm ci` asks nobody and leaves `git status` clean. Today there is one: `fsevents` is
+denied in both, since it ships prebuilt for macOS and nothing here needs its install step. When a dependency
+update brings a new install script, run `npm install-scripts ls`, decide with `npm install-scripts approve <pkg>`
+or `npm install-scripts deny <pkg>`, and commit the answer in the same pull request, saying why in its
+description.
+
 ## A pull request
 
 - One change per pull request, from the main branch, with a description of what changed and why.
